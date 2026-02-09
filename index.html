@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>For You ❤️</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@300;500&display=swap" rel="stylesheet">
+
+<style>
+    /* --- RESET & BASIC --- */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+        background: #fff0f5; /* Lavender Blush */
+        color: #4a4a4a;
+        font-family: 'Poppins', sans-serif;
+        overflow: hidden;
+        height: 100vh;
+        width: 100vw;
+        position: relative;
+    }
+
+    /* --- FLOATING HEARTS ANIMATION --- */
+    .heart-bg {
+        position: absolute;
+        bottom: -50px;
+        color: #ff6b81;
+        animation: floatUp linear forwards;
+        z-index: -1;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    @keyframes floatUp {
+        0% { transform: translateY(0) scale(0.5) rotate(0deg); opacity: 0; }
+        10% { opacity: 0.8; }
+        100% { transform: translateY(-110vh) scale(1.2) rotate(20deg); opacity: 0; }
+    }
+
+    /* --- APP CONTAINER --- */
+    #app {
+        width: 100%;
+        height: 100%;
+        max-width: 450px;
+        margin: 0 auto;
+        position: relative;
+        background: rgba(255, 255, 255, 0.85);
+        box-shadow: 0 0 50px rgba(0,0,0,0.1);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        overflow: hidden;
+        backdrop-filter: blur(5px);
+    }
+
+    /* --- SECTIONS --- */
+    .section {
+        position: absolute;
+        top: 0; left: 0;
+        width: 100%;
+        height: 100%;
+        display: none;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+        text-align: center;
+        opacity: 0;
+        transition: opacity 0.8s ease-in-out;
+    }
+
+    .active { display: flex; opacity: 1; z-index: 10; }
+
+    /* --- INPUTS & BUTTONS --- */
+    input {
+        padding: 12px;
+        border-radius: 25px;
+        border: 2px solid #ffccd5;
+        width: 80%;
+        margin-bottom: 10px;
+        font-family: 'Poppins', sans-serif;
+        text-align: center;
+        font-size: 1rem;
+        outline: none;
+        transition: border-color 0.3s;
+    }
+    input:focus { border-color: #ff6b81; }
+
+    button {
+        padding: 12px 35px;
+        border: none;
+        border-radius: 50px;
+        background: linear-gradient(45deg, #ff9a9e 0%, #fad0c4 99%, #fad0c4 100%);
+        color: white;
+        font-size: 16px;
+        font-weight: 500;
+        cursor: pointer;
+        box-shadow: 0 5px 15px rgba(255, 154, 158, 0.4);
+        transition: transform 0.2s;
+        margin-top: 10px;
+    }
+    button:active { transform: scale(0.95); }
+
+    /* --- 1. PASSWORD SCREEN --- */
+    .lock-icon { font-size: 3rem; margin-bottom: 20px; animation: bounce 2s infinite; }
+
+    /* --- 2. START SCREEN --- */
+    h1 { font-family: 'Great Vibes', cursive; font-size: 3.5rem; color: #d63384; margin-bottom: 10px; }
+    .start-btn-container { animation: pulse 2s infinite; }
+
+    /* --- 3. VIDEO --- */
+    video { width: 100%; height: 100%; object-fit: cover; }
+
+    /* --- 4. ANIMATED ENVELOPE --- */
+    .envelope-container {
+        position: relative; width: 300px; height: 200px;
+        background: #f0f0f0; margin-bottom: 50px;
+        display: flex; justify-content: center; align-items: center;
+    }
+    .envelope-body {
+        position: absolute; bottom: 0; width: 300px; height: 200px;
+        background: #ff6b81; border-radius: 0 0 10px 10px; z-index: 2;
+    }
+    .envelope-flap {
+        position: absolute; top: 0; width: 0; height: 0; 
+        border-left: 150px solid transparent; border-right: 150px solid transparent;
+        border-top: 110px solid #ff4757; transform-origin: top;
+        transition: transform 0.6s ease 0.2s, z-index 0.2s; z-index: 3;
+    }
+    .envelope-letter {
+        position: absolute; bottom: 0; width: 260px; height: 180px;
+        background: white; border-radius: 5px;
+        transition: transform 0.8s ease 0.8s; z-index: 1;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        box-shadow: 0 -5px 10px rgba(0,0,0,0.1);
+    }
+    .envelope-letter p { font-size: 1.5rem; color: #d63384; font-family: 'Great Vibes', cursive; }
+
+    .open-envelope .envelope-flap { transform: rotateX(180deg); z-index: 0; }
+    .open-envelope .envelope-letter { transform: translateY(-100px); z-index: 4; }
+
+    /* --- 5. GALLERY --- */
+    .photo-frame {
+        width: 90%; height: 60vh; border: 10px solid #fff;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.15); border-radius: 5px;
+        overflow: hidden; transform: rotate(-3deg); transition: transform 0.3s ease;
+    }
+    .photo-frame img { width: 100%; height: 100%; object-fit: cover; }
+
+    /* --- 6. LETTER & BUTTONS --- */
+    .letter-paper {
+        background: #fff; padding: 30px; border-radius: 10px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.05); width: 90%;
+        border: 1px solid #ffe6e6;
+    }
+    .btn-group { position: relative; height: 60px; width: 100%; display: flex; justify-content: center; gap: 20px; }
+    #noBtn { background: #e0e0e0; color: #666; position: absolute; transition: all 0.3s ease; }
+
+    /* --- 7. GIF CONTAINER STYLE --- */
+    .gif-container {
+        width: 100%;
+        max-width: 300px;
+        margin: 20px auto;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+    }
+    .gif-container img {
+        width: 100%;
+        height: auto;
+        display: block;
+    }
+
+    /* --- ANIMATIONS --- */
+    @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+    @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+</style>
+</head>
+<body>
+
+    <audio id="bgMusic" loop>
+        <source src="/assets/IF I EVER FALL IN LOVE AGAIN (Kenny Rogers and Anne Murray) - Saxophone Cover  Teacher Rey Requests.mp3" type="audio/mpeg">
+    </audio>
+
+    <div id="app">
+
+        <div id="section-password" class="section active">
+            <div class="lock-icon">🔒</div>
+            <h2 style="margin-bottom:10px;">Login</h2>
+            <p style="margin-bottom:20px;">Enter the secret word</p>
+            <p font-size: 10px;>It's our favorite green drink! <br>(Type it in small letters) ❤️</p><br>
+            <input type="password" id="passwordInput" placeholder="Password...">
+            <button onclick="checkPassword()">Enter</button>
+            <p id="errorMsg" style="color:red; font-size:0.8rem; margin-top:10px; opacity:0;">Wrong password!</p>
+        </div>
+
+        <div id="section-start" class="section">
+            <h1>Hello Love</h1>
+            <p>I made something special for you.</p>
+            <br>
+            <div class="start-btn-container">
+                <button onclick="startExperience()">Tap to Open ❤️</button>
+            </div>
+        </div>
+
+        <div id="section-video" class="section" style="padding:0;">
+            <video id="introVideo" playsinline muted>
+                <source src="/assets/vid1.mp4" type="video/mp4">
+            </video>
+        </div>
+
+        <div id="section-envelope" class="section">
+            <div class="envelope-container" id="envelope">
+                <div class="envelope-flap"></div>
+                <div class="envelope-letter">
+                    <p>For You...</p>
+                </div>
+                <div class="envelope-body"></div>
+            </div>
+            
+            <h2>A special message</h2>
+            <br>
+            <button onclick="openEnvelope()" id="openBtn">Open Envelope</button>
+        </div>
+
+        <div id="section-gallery" class="section">
+            <div class="photo-frame" id="photoContainer" onclick="nextPhoto()">
+                <img id="currentPhoto" src="" alt="Memory">
+            </div>
+            <p style="margin-top:15px; font-style:italic; font-size:0.8rem; color:#888;">Tap photo to see next (<span id="photoCounter">1</span>/10)</p>
+        </div>
+
+        <div id="section-letter" class="section">
+            <div class="letter-paper">
+                <h1>My Dearest,</h1>
+                <div style="min-height: 100px; text-align: left; margin-bottom: 20px;">
+                    <p id="typingText"></p>
+                </div>
+                <div class="btn-group">
+                    <button onclick="sheSaidYes()">Yes</button>
+                    <button id="noBtn" onmouseover="moveNo()" ontouchstart="moveNo()">No</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="section-success" class="section">
+            <h1>Yay! winner!!!❤️</h1>
+            <p>It's a date! Thank you lablab kooo</p>
+            <br>
+            
+            <div class="gif-container">
+                <img src="https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif" alt="Cute GIF">
+            </div>
+
+            <br>
+            <p style="font-size: 1.2rem;"><strong>Friday, Feb 13</strong></p>
+            <p>Fairview Terraces</p>
+            <br>
+            <p>I love you lablab!</p>
+        </div>
+
+    </div>
+
+    <script>
+        // --- CONFIGURATION ---
+        const correctPassword = "matcha"; 
+        const photos = [ "1.jpeg", "2.jpeg", "3.jpeg", "4.jpeg", "5.jpeg", "6.jpeg", "7.jpeg", "8.jpeg", "9.jpeg", "10.jpeg" ];
+        const letterText = "My love, every day with you is a gift, but I want to steal you away for a night that’s just about us. I promise to make you smile, hold your hand, and remind you how incredibly loved you are. Let’s make this Friday, Feb 13th, a beautiful memory at Fairview Terraces—will you do me the honor of being my date?🌹";
+
+        // --- ELEMENTS ---
+        const music = document.getElementById('bgMusic');
+        const video = document.getElementById('introVideo');
+        const envelope = document.getElementById('envelope');
+        const photoImg = document.getElementById('currentPhoto');
+        const countSpan = document.getElementById('photoCounter');
+        const noBtn = document.getElementById('noBtn');
+
+        let photoIndex = 0;
+
+        // --- HEARTS BG ---
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('heart-bg');
+            heart.innerHTML = '❤️';
+            heart.style.left = Math.random() * 100 + "vw";
+            heart.style.animationDuration = Math.random() * 5 + 3 + "s";
+            heart.style.fontSize = Math.random() * 20 + 10 + "px";
+            document.body.appendChild(heart);
+            setTimeout(() => heart.remove(), 8000);
+        }
+        setInterval(createHeart, 300);
+
+        // --- NAVIGATION ---
+        function showSection(id) {
+            document.querySelectorAll('.section').forEach(s => {
+                s.classList.remove('active');
+                if(s.id === 'section-video') video.pause();
+            });
+            document.getElementById(id).classList.add('active');
+        }
+
+        // 1. CHECK PASSWORD
+        function checkPassword() {
+            const input = document.getElementById('passwordInput').value;
+            const errorMsg = document.getElementById('errorMsg');
+            if(input.toLowerCase() === correctPassword) {
+                showSection('section-start'); 
+            } else {
+                errorMsg.style.opacity = 1;
+                const passBox = document.getElementById('passwordInput');
+                passBox.style.borderColor = 'red';
+                setTimeout(() => { passBox.style.borderColor = '#ffccd5'; }, 500);
+            }
+        }
+
+        // 2. START
+        function startExperience() {
+            music.volume = 0.5;
+            music.play().catch(e => console.log("Audio autoplay prevented"));
+            showSection('section-video');
+            video.currentTime = 0;
+            video.play();
+        }
+
+        // 3. VIDEO END
+        video.onended = function() { showSection('section-envelope'); };
+        video.onclick = function() { video.pause(); showSection('section-envelope'); };
+
+        // 4. OPEN ENVELOPE
+        function openEnvelope() {
+            envelope.classList.add('open-envelope');
+            document.getElementById('openBtn').style.display = 'none';
+            setTimeout(() => {
+                showSection('section-gallery');
+                photoImg.src = photos[0];
+            }, 2000);
+        }
+
+        // 5. NEXT PHOTO
+        function nextPhoto() {
+            photoIndex++;
+            if(photoIndex < photos.length) {
+                photoImg.style.opacity = 0;
+                setTimeout(() => {
+                    photoImg.src = photos[photoIndex];
+                    countSpan.innerText = photoIndex + 1;
+                    photoImg.style.opacity = 1;
+                }, 200);
+            } else {
+                showSection('section-letter');
+                typeWriterEffect();
+            }
+        }
+
+        // 6. TYPEWRITER
+        function typeWriterEffect() {
+            const target = document.getElementById('typingText');
+            target.innerHTML = "";
+            let i = 0;
+            function type() {
+                if (i < letterText.length) {
+                    target.innerHTML += letterText.charAt(i);
+                    i++;
+                    setTimeout(type, 50);
+                }
+            }
+            type();
+        }
+
+        // 7. RUNAWAY NO
+        function moveNo() {
+            const maxWidth = window.innerWidth - 100;
+            const maxHeight = window.innerHeight - 50;
+            noBtn.style.position = 'fixed';
+            noBtn.style.left = Math.floor(Math.random() * maxWidth) + 'px';
+            noBtn.style.top = Math.floor(Math.random() * maxHeight) + 'px';
+        }
+
+        // 8. SUCCESS
+        function sheSaidYes() {
+            showSection('section-success');
+            for(let i=0; i<50; i++) setTimeout(createHeart, i*50);
+        }
+    </script>
+</body>
+</html>
